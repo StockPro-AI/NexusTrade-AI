@@ -1,4 +1,5 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, decimal, boolean, json } from "drizzle-orm/mysql-core";
+import { relations } from "drizzle-orm";
 
 /**
  * Core user table backing auth flow.
@@ -25,4 +26,235 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+// Strategies Table
+export const strategies = mysqlTable("strategies", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  description: text("description"),
+  status: mysqlEnum("status", ["active", "inactive", "testing", "archived"]).default("testing").notNull(),
+  parameters: json("parameters"),
+  performanceMetrics: json("performanceMetrics"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Strategy = typeof strategies.$inferSelect;
+export type InsertStrategy = typeof strategies.$inferInsert;
+
+// Agents Table
+export const agents = mysqlTable("agents", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  agentType: mysqlEnum("agentType", ["strategy_dev", "backtesting", "execution", "self_improvement", "monitoring"]).notNull(),
+  status: mysqlEnum("status", ["running", "idle", "error", "paused"]).default("idle").notNull(),
+  configuration: json("configuration"),
+  skillVersion: varchar("skillVersion", { length: 64 }),
+  lastActivity: timestamp("lastActivity").defaultNow(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Agent = typeof agents.$inferSelect;
+export type InsertAgent = typeof agents.$inferInsert;
+
+// Trades Table
+export const trades = mysqlTable("trades", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  strategyId: int("strategyId"),
+  agentId: int("agentId"),
+  symbol: varchar("symbol", { length: 50 }).notNull(),
+  side: mysqlEnum("side", ["long", "short"]).notNull(),
+  entryPrice: decimal("entryPrice", { precision: 20, scale: 8 }),
+  exitPrice: decimal("exitPrice", { precision: 20, scale: 8 }),
+  quantity: decimal("quantity", { precision: 20, scale: 8 }),
+  profitLoss: decimal("profitLoss", { precision: 20, scale: 8 }),
+  profitLossPercent: decimal("profitLossPercent", { precision: 10, scale: 4 }),
+  entryTime: timestamp("entryTime"),
+  exitTime: timestamp("exitTime"),
+  status: mysqlEnum("status", ["open", "closed", "cancelled"]).default("open").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Trade = typeof trades.$inferSelect;
+export type InsertTrade = typeof trades.$inferInsert;
+
+// BacktestResults Table
+export const backtestResults = mysqlTable("backtestResults", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  strategyId: int("strategyId").notNull(),
+  backtestDate: timestamp("backtestDate").defaultNow().notNull(),
+  totalReturn: decimal("totalReturn", { precision: 10, scale: 4 }),
+  sharpeRatio: decimal("sharpeRatio", { precision: 10, scale: 4 }),
+  maxDrawdown: decimal("maxDrawdown", { precision: 10, scale: 4 }),
+  winRate: decimal("winRate", { precision: 10, scale: 4 }),
+  profitFactor: decimal("profitFactor", { precision: 10, scale: 4 }),
+  numTrades: int("numTrades"),
+  resultsJson: json("resultsJson"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type BacktestResult = typeof backtestResults.$inferSelect;
+export type InsertBacktestResult = typeof backtestResults.$inferInsert;
+
+// MCP Providers Table
+export const mcpProviders = mysqlTable("mcpProviders", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  providerType: mysqlEnum("providerType", ["hyperliquid", "alpaca", "binance", "kraken", "other"]).notNull(),
+  isActive: boolean("isActive").default(false).notNull(),
+  configuration: json("configuration"),
+  dockerUrl: varchar("dockerUrl", { length: 255 }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type McpProvider = typeof mcpProviders.$inferSelect;
+export type InsertMcpProvider = typeof mcpProviders.$inferInsert;
+
+// API Keys Table (Encrypted)
+export const apiKeys = mysqlTable("apiKeys", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  providerId: int("providerId"),
+  keyName: varchar("keyName", { length: 255 }).notNull(),
+  keyType: mysqlEnum("keyType", ["hyperliquid", "alpha_vantage", "finnhub", "alpaca", "other"]).notNull(),
+  encryptedKey: text("encryptedKey").notNull(),
+  encryptedSecret: text("encryptedSecret"),
+  isActive: boolean("isActive").default(true).notNull(),
+  lastUsed: timestamp("lastUsed"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type ApiKey = typeof apiKeys.$inferSelect;
+export type InsertApiKey = typeof apiKeys.$inferInsert;
+
+// Prompts Table (LLM Prompts)
+export const prompts = mysqlTable("prompts", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  agentId: int("agentId"),
+  promptName: varchar("promptName", { length: 255 }).notNull(),
+  promptContent: text("promptContent").notNull(),
+  promptType: mysqlEnum("promptType", ["strategy_analysis", "backtest_review", "log_summary", "custom"]).notNull(),
+  isActive: boolean("isActive").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Prompt = typeof prompts.$inferSelect;
+export type InsertPrompt = typeof prompts.$inferInsert;
+
+// Skills Table (SKILL.md content)
+export const skills = mysqlTable("skills", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  agentId: int("agentId"),
+  skillName: varchar("skillName", { length: 255 }).notNull(),
+  skillContent: text("skillContent").notNull(),
+  skillVersion: varchar("skillVersion", { length: 64 }),
+  isActive: boolean("isActive").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Skill = typeof skills.$inferSelect;
+export type InsertSkill = typeof skills.$inferInsert;
+
+// Performance Metrics Table (for time-series data)
+export const performanceMetrics = mysqlTable("performanceMetrics", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  strategyId: int("strategyId"),
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+  pnl: decimal("pnl", { precision: 20, scale: 8 }),
+  sharpeRatio: decimal("sharpeRatio", { precision: 10, scale: 4 }),
+  maxDrawdown: decimal("maxDrawdown", { precision: 10, scale: 4 }),
+  activeStrategies: int("activeStrategies"),
+  runningAgents: int("runningAgents"),
+});
+
+export type PerformanceMetric = typeof performanceMetrics.$inferSelect;
+export type InsertPerformanceMetric = typeof performanceMetrics.$inferInsert;
+
+// Notifications Table
+export const notifications = mysqlTable("notifications", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  content: text("content").notNull(),
+  notificationType: mysqlEnum("notificationType", ["liquidation_risk", "agent_error", "strategy_deployed", "unusual_pnl", "info"]).notNull(),
+  isRead: boolean("isRead").default(false).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type Notification = typeof notifications.$inferSelect;
+export type InsertNotification = typeof notifications.$inferInsert;
+
+// Relations
+export const usersRelations = relations(users, ({ many }) => ({
+  strategies: many(strategies),
+  agents: many(agents),
+  trades: many(trades),
+  mcpProviders: many(mcpProviders),
+  apiKeys: many(apiKeys),
+}));
+
+export const strategiesRelations = relations(strategies, ({ one, many }) => ({
+  user: one(users, { fields: [strategies.userId], references: [users.id] }),
+  trades: many(trades),
+  backtestResults: many(backtestResults),
+}));
+
+export const agentsRelations = relations(agents, ({ one, many }) => ({
+  user: one(users, { fields: [agents.userId], references: [users.id] }),
+  trades: many(trades),
+  prompts: many(prompts),
+  skills: many(skills),
+}));
+
+export const tradesRelations = relations(trades, ({ one }) => ({
+  user: one(users, { fields: [trades.userId], references: [users.id] }),
+  strategy: one(strategies, { fields: [trades.strategyId], references: [strategies.id] }),
+  agent: one(agents, { fields: [trades.agentId], references: [agents.id] }),
+}));
+
+export const backtestResultsRelations = relations(backtestResults, ({ one }) => ({
+  user: one(users, { fields: [backtestResults.userId], references: [users.id] }),
+  strategy: one(strategies, { fields: [backtestResults.strategyId], references: [strategies.id] }),
+}));
+
+export const mcpProvidersRelations = relations(mcpProviders, ({ one, many }) => ({
+  user: one(users, { fields: [mcpProviders.userId], references: [users.id] }),
+  apiKeys: many(apiKeys),
+}));
+
+export const apiKeysRelations = relations(apiKeys, ({ one }) => ({
+  user: one(users, { fields: [apiKeys.userId], references: [users.id] }),
+  provider: one(mcpProviders, { fields: [apiKeys.providerId], references: [mcpProviders.id] }),
+}));
+
+export const promptsRelations = relations(prompts, ({ one }) => ({
+  user: one(users, { fields: [prompts.userId], references: [users.id] }),
+  agent: one(agents, { fields: [prompts.agentId], references: [agents.id] }),
+}));
+
+export const skillsRelations = relations(skills, ({ one }) => ({
+  user: one(users, { fields: [skills.userId], references: [users.id] }),
+  agent: one(agents, { fields: [skills.agentId], references: [agents.id] }),
+}));
+
+export const performanceMetricsRelations = relations(performanceMetrics, ({ one }) => ({
+  user: one(users, { fields: [performanceMetrics.userId], references: [users.id] }),
+  strategy: one(strategies, { fields: [performanceMetrics.strategyId], references: [strategies.id] }),
+}));
+
+export const notificationsRelations = relations(notifications, ({ one }) => ({
+  user: one(users, { fields: [notifications.userId], references: [users.id] }),
+}));
