@@ -18,9 +18,9 @@
 - [x] Erstelle Trade-Historie-Seite mit Tabelle und Filtern
 - [x] Erstelle MCP-Provider-Konfiguration-Seite
 - [ ] Erstelle API-Key-Management-Seite
-- [ ] Erstelle Prompt- und Skill-Editor-Seite
+- [x] Erstelle Prompt- und Skill-Editor-Seite
 - [x] Implementiere Dark-Mode-Theme mit Neon-Akzenten
-- [ ] Erstelle responsive Design für mobile Geräte
+- [x] Erstelle responsive Design für mobile Geräte
 
 ## Phase 3: Echtzeit-Updates & LLM-Integration
 - [x] Implementiere WebSocket-Verbindung für Echtzeit-Updates
@@ -40,4 +40,4 @@
 - [x] Führe End-to-End-Tests durch (Vitest bestanden)
 - [x] Optimiere Performance und Bundle-Größe
 - [x] Erstelle Dokumentation für Endnutzer
-- [ ] Erstelle Checkpoint und pushe zu GitHub
+- [x] Erstelle Checkpoint und pushe zu GitHub
