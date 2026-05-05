@@ -11,6 +11,7 @@ import Agents from "./pages/Agents";
 import Trades from "./pages/Trades";
 import Providers from "./pages/Providers";
 import PromptEditor from "./pages/PromptEditor";
+import ApiKeyManagement from "./pages/ApiKeyManagement";
 import DashboardLayout from "./components/DashboardLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 
@@ -44,6 +45,7 @@ function Router() {
         <Route path={"/trades"} component={Trades} />
         <Route path={"/providers"} component={Providers} />
         <Route path={"/prompt-editor"} component={PromptEditor} />
+        <Route path={"/api-keys"} component={ApiKeyManagement} />
         <Route path={"/"} component={Dashboard} />
         <Route path={"/404"} component={NotFound} />
         <Route component={NotFound} />

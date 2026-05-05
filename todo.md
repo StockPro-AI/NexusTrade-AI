@@ -17,7 +17,7 @@
 - [x] Erstelle Agenten-Steuerung-Seite (Status, Start/Stop/Pause-Buttons)
 - [x] Erstelle Trade-Historie-Seite mit Tabelle und Filtern
 - [x] Erstelle MCP-Provider-Konfiguration-Seite
-- [ ] Erstelle API-Key-Management-Seite
+- [x] Erstelle API-Key-Management-Seite
 - [x] Erstelle Prompt- und Skill-Editor-Seite
 - [x] Implementiere Dark-Mode-Theme mit Neon-Akzenten
 - [x] Erstelle responsive Design für mobile Geräte
