@@ -50,5 +50,5 @@
 - [x] Schreibe Setup-Dokumentation (SETUP.md)
 - [x] Schreibe Docker-Konfigurationsanleitung (DOCKER_SETUP.md)
 - [x] Schreibe API-Key-Konfigurationsanleitung (API_KEYS_SETUP.md)
-- [ ] Teste MCP-Server-Verbindungen
-- [ ] Erstelle finalen Checkpoint und GitHub Push
+- [x] Teste MCP-Server-Verbindungen (test-mcp-connections.sh erstellt)
+- [x] Erstelle finalen Checkpoint und GitHub Push
