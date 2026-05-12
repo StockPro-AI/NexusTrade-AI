@@ -1,0 +1,85 @@
+version: '3.8'
+
+services:
+  # Hyperliquid MCP Server
+  hyperliquid-mcp:
+    build:
+      context: ../hyperliquid-mcp-server
+      dockerfile: Dockerfile
+    container_name: hyperliquid-mcp-server
+    ports:
+      - "3001:3000"
+    environment:
+      - NODE_ENV=production
+      - LOG_LEVEL=info
+      - PORT=3000
+    volumes:
+      - hyperliquid-mcp-data:/app/data
+    restart: unless-stopped
+    networks:
+      - trading-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Alpaca MCP Server
+  alpaca-mcp:
+    build:
+      context: ../alpaca-mcp-server
+      dockerfile: Dockerfile
+    container_name: alpaca-mcp-server
+    ports:
+      - "3002:3000"
+    environment:
+      - NODE_ENV=production
+      - LOG_LEVEL=info
+      - PORT=3000
+      - ALPACA_API_KEY=${ALPACA_API_KEY:-}
+      - ALPACA_SECRET_KEY=${ALPACA_SECRET_KEY:-}
+      - ALPACA_BASE_URL=${ALPACA_BASE_URL:-https://paper-api.alpaca.markets}
+    volumes:
+      - alpaca-mcp-data:/app/data
+    restart: unless-stopped
+    networks:
+      - trading-network
+    depends_on:
+      - hyperliquid-mcp
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # PostgreSQL Database (optional, for persistence)
+  postgres:
+    image: postgres:15-alpine
+    container_name: trading-dashboard-db
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=trading_user
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-trading_password}
+      - POSTGRES_DB=trading_dashboard
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+    networks:
+      - trading-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trading_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  hyperliquid-mcp-data:
+  alpaca-mcp-data:
+  postgres-data:
+
+networks:
+  trading-network:
+    driver: bridge

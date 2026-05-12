@@ -41,3 +41,14 @@
 - [x] Optimiere Performance und Bundle-Größe
 - [x] Erstelle Dokumentation für Endnutzer
 - [x] Erstelle Checkpoint und pushe zu GitHub
+
+
+## Phase 6: Alpaca MCP-Server Integration & Docker-Setup
+- [x] Implementiere Alpaca MCP-Server-Integration (offizielles Repo)
+- [x] Erweitere MCP-Provider-Abstraktions-Layer für Alpaca
+- [x] Erstelle Docker-Compose-Setup für Hyperliquid + Alpaca
+- [x] Schreibe Setup-Dokumentation (SETUP.md)
+- [x] Schreibe Docker-Konfigurationsanleitung (DOCKER_SETUP.md)
+- [x] Schreibe API-Key-Konfigurationsanleitung (API_KEYS_SETUP.md)
+- [ ] Teste MCP-Server-Verbindungen
+- [ ] Erstelle finalen Checkpoint und GitHub Push
