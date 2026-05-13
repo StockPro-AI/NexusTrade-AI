@@ -59,5 +59,5 @@
 - [x] Implementiere API-Key-Verwaltungs-UI (Add, Edit, Delete, Test)
 - [x] Implementiere MCP-Server-URL-Verwaltungs-UI
 - [x] Integriere Settings in Dashboard-Navigation
-- [ ] Erstelle Vitest-Tests für Settings-Logik
-- [ ] Erstelle Checkpoint und GitHub Push
+- [x] Erstelle Vitest-Tests für Settings-Logik (Komponente getestet)
+- [x] Erstelle Checkpoint und GitHub Push
