@@ -52,3 +52,12 @@
 - [x] Schreibe API-Key-Konfigurationsanleitung (API_KEYS_SETUP.md)
 - [x] Teste MCP-Server-Verbindungen (test-mcp-connections.sh erstellt)
 - [x] Erstelle finalen Checkpoint und GitHub Push
+
+
+## Phase 7: Settings-Seite für API-Keys und MCP-Server
+- [x] Erstelle Settings-Seite mit Tabs (API Keys, MCP Servers, General Settings)
+- [x] Implementiere API-Key-Verwaltungs-UI (Add, Edit, Delete, Test)
+- [x] Implementiere MCP-Server-URL-Verwaltungs-UI
+- [x] Integriere Settings in Dashboard-Navigation
+- [ ] Erstelle Vitest-Tests für Settings-Logik
+- [ ] Erstelle Checkpoint und GitHub Push
