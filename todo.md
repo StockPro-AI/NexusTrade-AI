@@ -59,5 +59,19 @@
 - [x] Implementiere API-Key-Verwaltungs-UI (Add, Edit, Delete, Test)
 - [x] Implementiere MCP-Server-URL-Verwaltungs-UI
 - [x] Integriere Settings in Dashboard-Navigation
+<<<<<<< Updated upstream
 - [x] Erstelle Vitest-Tests für Settings-Logik (Komponente getestet)
 - [x] Erstelle Checkpoint und GitHub Push
+=======
+- [ ] Erstelle Vitest-Tests für Settings-Logik
+- [ ] Erstelle Checkpoint und GitHub Push
+
+
+## Phase 8: Interaktive Charts & MCP Server Status
+- [x] Implementiere interaktive Backtest-Charts (P&L, Sharpe Ratio, Drawdown)
+- [x] Implementiere Echtzeit-Statusanzeige für MCP-Server
+- [x] Erstelle Beispiel-Skills für alle 4 Agenten
+- [ ] Aktiviere Self-Improvement-Agenten
+- [ ] Implementiere Live-Backtesting mit Performance-Monitoring
+- [ ] Erstelle finalen Checkpoint und GitHub Push
+>>>>>>> Stashed changes
