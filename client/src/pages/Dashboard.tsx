@@ -55,7 +55,7 @@ export default function Dashboard() {
         </div>
 
         {/* Key Metrics Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {/* Total PnL */}
           <div className="metric-card">
           <div className="flex justify-between items-start">
@@ -122,7 +122,7 @@ export default function Dashboard() {
         </div>
 
         {/* Charts Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
           {/* P&L Chart */}
           <div className="chart-container">
           <h3 className="text-lg font-semibold text-foreground mb-4">P&L Trend (30 Days)</h3>
@@ -177,7 +177,7 @@ export default function Dashboard() {
         </div>
 
         {/* Strategy & Agent Status */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
           {/* Strategies Overview */}
           <div className="chart-container">
           <h3 className="text-lg font-semibold text-foreground mb-4">Strategies Overview</h3>

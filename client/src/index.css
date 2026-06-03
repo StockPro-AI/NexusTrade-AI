@@ -137,7 +137,8 @@
   background-color: var(--card);
   border: 1px solid var(--border);
   border-radius: 0.5rem;
-  padding: 1.5rem;
+  padding: 2rem;
+  min-height: 160px;
   box-shadow: 0 0 20px rgba(0, 255, 255, 0.3), 0 0 40px rgba(0, 255, 255, 0.1);
   transition: all 0.3s ease;
 }
@@ -198,7 +199,8 @@
   background-color: var(--card);
   border: 1px solid var(--border);
   border-radius: 0.5rem;
-  padding: 1.5rem;
+  padding: 2rem;
+  min-height: 400px;
   box-shadow: 0 0 20px rgba(0, 255, 255, 0.3), 0 0 40px rgba(0, 255, 255, 0.1);
 }
 
