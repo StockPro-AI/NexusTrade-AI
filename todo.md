@@ -92,3 +92,13 @@
 - [x] Dokumentiere lokale Datenbank-Konfiguration (MySQL/PostgreSQL)
 - [x] Dokumentiere Umgebungsvariablen für lokale Entwicklung
 - [x] Dokumentiere Troubleshooting-Tipps und häufige Fehler
+
+## Phase 11: Windows Quick Start & Dev Mode
+- [x] Erstelle setup.bat für initiale Konfiguration
+- [x] Erstelle start.bat zum Starten des Dashboards
+- [x] Erstelle stop.bat zum Stoppen der Container
+- [x] Erstelle reset.bat zum Zurücksetzen
+- [x] Implementiere Dev Mode für lokale Authentifizierung (ohne Manus OAuth)
+- [x] Aktualisiere context.ts für Dev Mode Support
+- [x] Aktualisiere db.ts für upsertUser Rückgabewert
+- [x] Erstelle WINDOWS_QUICK_START.md Dokumentation

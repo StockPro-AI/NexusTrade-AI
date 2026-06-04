@@ -1,5 +1,5 @@
-import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
+import { eq } from "drizzle-orm";
 import { InsertUser, users } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -18,7 +18,7 @@ export async function getDb() {
   return _db;
 }
 
-export async function upsertUser(user: InsertUser): Promise<void> {
+export async function upsertUser(user: InsertUser) {
   if (!user.openId) {
     throw new Error("User openId is required for upsert");
   }
@@ -26,7 +26,7 @@ export async function upsertUser(user: InsertUser): Promise<void> {
   const db = await getDb();
   if (!db) {
     console.warn("[Database] Cannot upsert user: database not available");
-    return;
+    return null;
   }
 
   try {
@@ -71,6 +71,10 @@ export async function upsertUser(user: InsertUser): Promise<void> {
     await db.insert(users).values(values).onDuplicateKeyUpdate({
       set: updateSet,
     });
+
+    // Hole den User nach dem Upsert
+    const result = await db.select().from(users).where(eq(users.openId, user.openId)).limit(1);
+    return result.length > 0 ? result[0] : null;
   } catch (error) {
     console.error("[Database] Failed to upsert user:", error);
     throw error;
