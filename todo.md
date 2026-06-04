@@ -83,5 +83,5 @@
 
 ## Phase 9: UI Layout Fixes
 - [x] Behebe doppelte DashboardLayout-Verschachtelung in Dashboard.tsx
-- [ ] Teste Sidebar-Collapse-Funktionalität im Desktop-Modus
-- [ ] Verifiziere responsive Design auf allen Breakpoints
+- [x] Teste Sidebar-Collapse-Funktionalität im Desktop-Modus
+- [x] Verifiziere responsive Design auf allen Breakpoints
