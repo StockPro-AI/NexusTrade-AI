@@ -3,7 +3,7 @@ import { trpc } from '@/lib/trpc';
 import { useAuth } from '@/_core/hooks/useAuth';
 import { LineChart, Line, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar, ComposedChart } from 'recharts';
 import { ArrowUpRight, ArrowDownLeft, TrendingUp, Activity, Zap, AlertCircle } from 'lucide-react';
-import DashboardLayout from '@/components/DashboardLayout';
+
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -39,8 +39,7 @@ export default function Dashboard() {
   const pnlIsPositive = (summary?.totalPnl || 0) >= 0;
 
   return (
-    <DashboardLayout>
-      <div className="space-y-6 p-8">
+    <div className="space-y-6 p-8">
         {/* Header */}
         <div className="flex justify-between items-center">
         <div>
@@ -317,6 +316,5 @@ export default function Dashboard() {
           </div>
         </div>
       </div>
-    </DashboardLayout>
   );
 }

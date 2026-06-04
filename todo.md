@@ -80,3 +80,8 @@
 - ✅ Owner-Benachrichtigungen für kritische Events
 - ✅ Docker-Compose-Setup für lokale MCP-Server
 - ✅ Umfassende Dokumentation und Setup-Guides
+
+## Phase 9: UI Layout Fixes
+- [x] Behebe doppelte DashboardLayout-Verschachtelung in Dashboard.tsx
+- [ ] Teste Sidebar-Collapse-Funktionalität im Desktop-Modus
+- [ ] Verifiziere responsive Design auf allen Breakpoints
