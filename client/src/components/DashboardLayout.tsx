@@ -32,6 +32,7 @@ const menuItems = [
   { icon: TrendingUp, label: "Strategies", path: "/strategies" },
   { icon: Zap, label: "Agents", path: "/agents" },
   { icon: Logs, label: "Agent Logs", path: "/agent-logs" },
+  { icon: TrendingUp, label: "Optimizer", path: "/optimizer" },
   { icon: Activity, label: "Trades", path: "/trades" },
   { icon: Database, label: "Providers", path: "/providers" },
   { icon: FileText, label: "Prompts & Skills", path: "/prompt-editor" },

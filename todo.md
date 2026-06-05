@@ -130,5 +130,5 @@
 - [x] Implementiere Monte-Carlo-Validierungslogik (Shuffle, Bootstrap, Walk-Forward)
 - [x] Erstelle tRPC-Prozeduren für Optimierungsverwaltung (runOptimization, list, get, getByStrategy)
 - [x] Schreibe Vitest-Tests für Performance-Optimizer (14/14 Tests bestanden)
-- [ ] Erstelle Frontend-UI für Performance-Optimizer
-- [ ] Erstelle Checkpoint und dokumentiere
+- [x] Erstelle Frontend-UI für Performance-Optimizer (PerformanceOptimizer.tsx mit 3 Tabs)
+- [x] Füge Optimizer zur Navigation hinzu
