@@ -15,6 +15,13 @@
       "when": 1777378750576,
       "tag": "0001_deep_korath",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1780565172253,
+      "tag": "0002_warm_doctor_spectrum",
+      "breakpoints": true
     }
   ]
 }

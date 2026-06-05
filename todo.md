@@ -102,3 +102,14 @@
 - [x] Aktualisiere context.ts für Dev Mode Support
 - [x] Aktualisiere db.ts für upsertUser Rückgabewert
 - [x] Erstelle WINDOWS_QUICK_START.md Dokumentation
+
+## Phase 12: Agent-Logs Dashboard
+- [x] Erweitere Datenbankschema für Agent-Logs (agentLogs Tabelle)
+- [x] Implementiere tRPC-Prozeduren für Agent-Logs (list, create, filter, delete)
+- [x] Erstelle Agent-Logs Frontend-Komponente (AgentLogs.tsx)
+- [x] Implementiere Echtzeit-Auto-Refresh (3 Sekunden)
+- [x] Implementiere Fehler-Tracking und Log-Levels (INFO, WARN, ERROR, DEBUG)
+- [x] Implementiere Filterung nach Agent-Typ und Log-Level
+- [x] Füge Agent-Logs zur Navigation hinzu
+- [x] Schreibe Vitest-Tests für Agent-Logs (6/6 Tests bestanden)
+- [x] Korrigiere Route-Paths in App.tsx

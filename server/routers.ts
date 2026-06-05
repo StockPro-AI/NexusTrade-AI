@@ -15,6 +15,7 @@ import {
   skills,
   performanceMetrics,
   notifications,
+  agentLogs,
 } from "../drizzle/schema";
 import { eq, and, desc, asc } from "drizzle-orm";
 // import { invokeLLM } from "./_core/llm";
@@ -648,6 +649,90 @@ export const appRouter = router({
         .execute();
       return { success: true };
     }),
+  }),
+
+  // Agent Logs Router
+  agentLogs: router({
+    list: protectedProcedure
+      .input(
+        z.object({
+          agentId: z.number().optional(),
+          agentType: z.enum(["strategy_dev", "backtesting", "execution", "self_improvement", "monitoring"]).optional(),
+          logLevel: z.enum(["debug", "info", "warn", "error"]).optional(),
+          limit: z.number().default(100),
+          offset: z.number().default(0),
+        })
+      )
+      .query(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) return [];
+
+        const conditions = [eq(agentLogs.userId, ctx.user.id)];
+        if (input.agentId) {
+          conditions.push(eq(agentLogs.agentId, input.agentId));
+        }
+        if (input.agentType) {
+          conditions.push(eq(agentLogs.agentType, input.agentType));
+        }
+        if (input.logLevel) {
+          conditions.push(eq(agentLogs.logLevel, input.logLevel));
+        }
+
+        return db
+          .select()
+          .from(agentLogs)
+          .where(and(...conditions))
+          .orderBy(desc(agentLogs.timestamp))
+          .limit(input.limit)
+          .offset(input.offset)
+          .execute();
+      }),
+
+    create: protectedProcedure
+      .input(
+        z.object({
+          agentId: z.number(),
+          agentType: z.enum(["strategy_dev", "backtesting", "execution", "self_improvement", "monitoring"]),
+          logLevel: z.enum(["debug", "info", "warn", "error"]).default("info"),
+          message: z.string(),
+          context: z.record(z.string(), z.any()).optional(),
+          stackTrace: z.string().optional(),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database not available");
+        const result = await db.insert(agentLogs).values({
+          userId: ctx.user.id,
+          agentId: input.agentId,
+          agentType: input.agentType,
+          logLevel: input.logLevel,
+          message: input.message,
+          context: input.context,
+          stackTrace: input.stackTrace,
+          timestamp: new Date(),
+        });
+        return result;
+      }),
+
+    delete: protectedProcedure
+      .input(
+        z.object({
+          agentId: z.number().optional(),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database not available");
+
+        const conditions = [eq(agentLogs.userId, ctx.user.id)];
+        if (input.agentId) {
+          conditions.push(eq(agentLogs.agentId, input.agentId));
+        }
+
+        await db.delete(agentLogs).where(and(...conditions)).execute();
+        return { success: true };
+      }),
   }),
 });
 

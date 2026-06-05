@@ -197,6 +197,23 @@ export const notifications = mysqlTable("notifications", {
 export type Notification = typeof notifications.$inferSelect;
 export type InsertNotification = typeof notifications.$inferInsert;
 
+// Agent Logs Table (for real-time agent activity tracking)
+export const agentLogs = mysqlTable("agentLogs", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  agentId: int("agentId").notNull(),
+  agentType: mysqlEnum("agentType", ["strategy_dev", "backtesting", "execution", "self_improvement", "monitoring"]).notNull(),
+  logLevel: mysqlEnum("logLevel", ["debug", "info", "warn", "error"]).default("info").notNull(),
+  message: text("message").notNull(),
+  context: json("context"), // Additional metadata (e.g., strategyId, tradeId, errorDetails)
+  stackTrace: text("stackTrace"), // For error logs
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type AgentLog = typeof agentLogs.$inferSelect;
+export type InsertAgentLog = typeof agentLogs.$inferInsert;
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   strategies: many(strategies),
@@ -248,6 +265,11 @@ export const promptsRelations = relations(prompts, ({ one }) => ({
 export const skillsRelations = relations(skills, ({ one }) => ({
   user: one(users, { fields: [skills.userId], references: [users.id] }),
   agent: one(agents, { fields: [skills.agentId], references: [agents.id] }),
+}));
+
+export const agentLogsRelations = relations(agentLogs, ({ one }) => ({
+  user: one(users, { fields: [agentLogs.userId], references: [users.id] }),
+  agent: one(agents, { fields: [agentLogs.agentId], references: [agents.id] }),
 }));
 
 export const performanceMetricsRelations = relations(performanceMetrics, ({ one }) => ({
