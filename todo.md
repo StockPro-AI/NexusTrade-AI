@@ -123,3 +123,12 @@
 - [x] Füge Webhooks zur Navigation hinzu
 - [x] Schreibe Vitest-Tests für Webhook-Service (9/9 Tests bestanden)
 - [x] Erstelle Checkpoint und dokumentiere
+
+## Phase 14: Performance-Optimizer mit Overfitting-Detection
+- [x] Erweitere Datenbankschema für Optimierungsergebnisse (optimizationRuns, optimizationMetrics Tabellen)
+- [x] Implementiere Performance-Optimizer-Service mit Overfitting-Detection
+- [x] Implementiere Monte-Carlo-Validierungslogik (Shuffle, Bootstrap, Walk-Forward)
+- [x] Erstelle tRPC-Prozeduren für Optimierungsverwaltung (runOptimization, list, get, getByStrategy)
+- [x] Schreibe Vitest-Tests für Performance-Optimizer (14/14 Tests bestanden)
+- [ ] Erstelle Frontend-UI für Performance-Optimizer
+- [ ] Erstelle Checkpoint und dokumentiere

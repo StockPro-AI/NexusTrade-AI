@@ -19,7 +19,10 @@ import {
   webhooks,
   alertRules,
   alertHistory,
+  optimizationRuns,
+  optimizationMetrics,
 } from "../drizzle/schema";
+import * as performanceOptimizer from "./performance-optimizer";
 import { eq, and, desc, asc } from "drizzle-orm";
 // import { invokeLLM } from "./_core/llm";
 // import { notifyOwner } from "./_core/notification";
@@ -895,6 +898,82 @@ export const appRouter = router({
           .orderBy(desc(alertHistory.createdAt))
           .limit(input.limit)
           .execute();
+      }),
+  }),
+
+  // Performance Optimizer Router
+  optimizer: router({
+    runOptimization: protectedProcedure
+      .input(z.object({
+        strategyId: z.number(),
+        name: z.string(),
+        method: z.enum(["grid_search", "random_search", "bayesian"]),
+        originalMetrics: z.object({
+          sharpeRatio: z.number(),
+          maxDrawdown: z.number(),
+          totalReturn: z.number(),
+          winRate: z.number(),
+          profitFactor: z.number(),
+        }),
+        parameterRanges: z.record(z.string(), z.any()),
+        iterations: z.number().default(100),
+      }))
+      .mutation(async ({ ctx, input }) => {
+        const { strategyId, name, method, originalMetrics, parameterRanges, iterations } = input;
+
+        let results: performanceOptimizer.OptimizationResult[] = [];
+        if (method === "grid_search") {
+          results = performanceOptimizer.gridSearchOptimization(originalMetrics, parameterRanges as any);
+        } else if (method === "random_search") {
+          results = performanceOptimizer.randomSearchOptimization(originalMetrics, parameterRanges as any, iterations);
+        }
+
+        const bestResult = performanceOptimizer.findBestResult(results);
+        if (!bestResult) throw new Error("No optimization results found");
+
+        const monteCarloResult = performanceOptimizer.monteCarloValidation(originalMetrics);
+
+        const optimizationRunId = await performanceOptimizer.saveOptimizationRun(
+          ctx.user.id,
+          strategyId,
+          name,
+          method,
+          originalMetrics,
+          bestResult,
+          results,
+          monteCarloResult
+        );
+
+        return {
+          optimizationRunId,
+          bestResult,
+          monteCarloScore: monteCarloResult.robustnessScore,
+          overfittingScore: bestResult.overfittingIndicator,
+          improvementPercent: ((bestResult.metrics.totalReturn - originalMetrics.totalReturn) / Math.max(1, originalMetrics.totalReturn)) * 100,
+        };
+      }),
+
+    list: protectedProcedure.query(async ({ ctx }) => {
+      const db = await getDb();
+      if (!db) throw new Error("Database not available");
+      return db
+        .select()
+        .from(optimizationRuns)
+        .where(eq(optimizationRuns.userId, ctx.user.id))
+        .orderBy(desc(optimizationRuns.createdAt))
+        .execute();
+    }),
+
+    get: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .query(async ({ ctx, input }) => {
+        return performanceOptimizer.getOptimizationRun(input.id);
+      }),
+
+    getByStrategy: protectedProcedure
+      .input(z.object({ strategyId: z.number() }))
+      .query(async ({ ctx, input }) => {
+        return performanceOptimizer.getStrategyOptimizationRuns(input.strategyId);
       }),
   }),
 });

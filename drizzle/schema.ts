@@ -271,6 +271,51 @@ export const alertHistory = mysqlTable("alertHistory", {
 export type AlertHistory = typeof alertHistory.$inferSelect;
 export type InsertAlertHistory = typeof alertHistory.$inferInsert;
 
+// Optimization Runs Table (for strategy optimization results)
+export const optimizationRuns = mysqlTable("optimizationRuns", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  strategyId: int("strategyId").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  status: mysqlEnum("status", ["pending", "running", "completed", "failed"]).default("pending").notNull(),
+  optimizationMethod: varchar("optimizationMethod", { length: 100 }).notNull(),
+  parameters: json("parameters"),
+  optimizedParameters: json("optimizedParameters"),
+  backtestResults: json("backtestResults"),
+  optimizedMetrics: json("optimizedMetrics"),
+  overfittingScore: decimal("overfittingScore", { precision: 5, scale: 2 }),
+  monteCarloScore: decimal("monteCarloScore", { precision: 5, scale: 2 }),
+  totalIterations: int("totalIterations"),
+  bestIteration: int("bestIteration"),
+  improvementPercent: decimal("improvementPercent", { precision: 10, scale: 2 }),
+  startedAt: timestamp("startedAt"),
+  completedAt: timestamp("completedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type OptimizationRun = typeof optimizationRuns.$inferSelect;
+export type InsertOptimizationRun = typeof optimizationRuns.$inferInsert;
+
+// Optimization Metrics Table (for detailed iteration metrics)
+export const optimizationMetrics = mysqlTable("optimizationMetrics", {
+  id: int("id").autoincrement().primaryKey(),
+  optimizationRunId: int("optimizationRunId").notNull(),
+  iteration: int("iteration").notNull(),
+  parameters: json("parameters"),
+  sharpeRatio: decimal("sharpeRatio", { precision: 10, scale: 4 }),
+  maxDrawdown: decimal("maxDrawdown", { precision: 10, scale: 4 }),
+  totalReturn: decimal("totalReturn", { precision: 10, scale: 4 }),
+  winRate: decimal("winRate", { precision: 5, scale: 2 }),
+  profitFactor: decimal("profitFactor", { precision: 10, scale: 4 }),
+  overfittingIndicator: decimal("overfittingIndicator", { precision: 5, scale: 2 }),
+  monteCarloValidation: json("monteCarloValidation"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type OptimizationMetric = typeof optimizationMetrics.$inferSelect;
+export type InsertOptimizationMetric = typeof optimizationMetrics.$inferInsert;
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   strategies: many(strategies),
