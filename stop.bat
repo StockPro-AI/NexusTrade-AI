@@ -17,7 +17,7 @@ echo.
 REM Überprüfe, ob Docker läuft
 docker ps >nul 2>&1
 if errorlevel 1 (
-    echo ERROR: Docker läuft nicht!
+    echo ERROR: Docker laeuft nicht!
     echo.
     pause
     exit /b 1
@@ -37,10 +37,10 @@ if errorlevel 1 (
 
 echo.
 echo ============================================================================
-echo  Container gestoppt ✓
+echo  Container gestoppt OK
 echo ============================================================================
 echo.
 echo Die Container sind gestoppt, aber die Daten bleiben erhalten.
-echo Führe start.bat aus, um das Dashboard wieder zu starten.
+echo Fuehre start.bat aus, um das Dashboard wieder zu starten.
 echo.
 pause

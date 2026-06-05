@@ -25,16 +25,16 @@ if not exist ".env.local" (
 )
 
 REM Überprüfe, ob Docker läuft
-echo [1/3] Überprüfe Docker...
+echo [1/3] Ueberprueffe Docker...
 docker ps >nul 2>&1
 if errorlevel 1 (
-    echo ERROR: Docker läuft nicht!
+    echo ERROR: Docker laeuft nicht!
     echo Bitte starten Sie Docker Desktop.
     echo.
     pause
     exit /b 1
 )
-echo ✓ Docker läuft
+echo OK Docker laeuft
 
 REM Starte Docker-Container (falls nicht bereits laufen)
 echo.
@@ -46,7 +46,7 @@ if errorlevel 1 (
     pause
     exit /b 1
 )
-echo ✓ Docker-Container laufen
+echo OK Docker-Container laufen
 
 REM Warte kurz, bis die Container bereit sind
 echo.
@@ -61,7 +61,7 @@ echo ===========================================================================
 echo.
 echo Backend läuft auf: http://localhost:3000
 echo.
-echo Drücke Ctrl+C um das Dashboard zu stoppen
+echo Druecke Ctrl+C um das Dashboard zu stoppen
 echo.
 
 call npm run dev
