@@ -16,6 +16,9 @@ import {
   performanceMetrics,
   notifications,
   agentLogs,
+  webhooks,
+  alertRules,
+  alertHistory,
 } from "../drizzle/schema";
 import { eq, and, desc, asc } from "drizzle-orm";
 // import { invokeLLM } from "./_core/llm";
@@ -732,6 +735,166 @@ export const appRouter = router({
 
         await db.delete(agentLogs).where(and(...conditions)).execute();
         return { success: true };
+      }),
+  }),
+
+  // Webhooks Router
+  webhooks: router({
+    list: protectedProcedure.query(async ({ ctx }) => {
+      const db = await getDb();
+      if (!db) throw new Error("Database not available");
+      return db.select().from(webhooks).where(eq(webhooks.userId, ctx.user.id)).execute();
+    }),
+
+    create: protectedProcedure
+      .input(
+        z.object({
+          name: z.string().min(1),
+          type: z.enum(["discord", "slack", "email"]),
+          url: z.string(),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database not available");
+        return db
+          .insert(webhooks)
+          .values({
+            userId: ctx.user.id,
+            name: input.name,
+            type: input.type,
+            url: input.url,
+          })
+          .execute();
+      }),
+
+    update: protectedProcedure
+      .input(
+        z.object({
+          id: z.number(),
+          name: z.string().optional(),
+          url: z.string().optional(),
+          isActive: z.boolean().optional(),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database not available");
+        const { id, ...updates } = input;
+        return db
+          .update(webhooks)
+          .set(updates)
+          .where(and(eq(webhooks.id, id), eq(webhooks.userId, ctx.user.id)))
+          .execute();
+      }),
+
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database not available");
+        await db
+          .delete(webhooks)
+          .where(and(eq(webhooks.id, input.id), eq(webhooks.userId, ctx.user.id)))
+          .execute();
+        return { success: true };
+      }),
+
+    test: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        const { testWebhook } = await import("./webhook-service");
+        await testWebhook(input.id, ctx.user.id);
+        return { success: true };
+      }),
+  }),
+
+  // Alert Rules Router
+  alertRules: router({
+    list: protectedProcedure.query(async ({ ctx }) => {
+      const db = await getDb();
+      if (!db) throw new Error("Database not available");
+      return db.select().from(alertRules).where(eq(alertRules.userId, ctx.user.id)).execute();
+    }),
+
+    create: protectedProcedure
+      .input(
+        z.object({
+          webhookId: z.number(),
+          alertType: z.enum([
+            "liquidation_risk",
+            "agent_error",
+            "high_drawdown",
+            "strategy_stopped",
+            "execution_failed",
+            "backtest_completed",
+          ]),
+          threshold: z.number().optional(),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database not available");
+        return db
+          .insert(alertRules)
+          .values({
+            userId: ctx.user.id,
+            webhookId: input.webhookId,
+            alertType: input.alertType,
+            threshold: input.threshold ? input.threshold.toString() : undefined,
+          })
+          .execute();
+      }),
+
+    update: protectedProcedure
+      .input(
+        z.object({
+          id: z.number(),
+          isActive: z.boolean().optional(),
+          threshold: z.number().optional(),
+        })
+      )
+      .mutation(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database not available");
+        const { id, threshold, isActive } = input;
+        const updates: any = {};
+        if (isActive !== undefined) updates.isActive = isActive;
+        if (threshold !== undefined) updates.threshold = threshold.toString();
+        return db
+          .update(alertRules)
+          .set(updates)
+          .where(and(eq(alertRules.id, id), eq(alertRules.userId, ctx.user.id)))
+          .execute();
+      }),
+
+    delete: protectedProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database not available");
+        await db
+          .delete(alertRules)
+          .where(and(eq(alertRules.id, input.id), eq(alertRules.userId, ctx.user.id)))
+          .execute();
+        return { success: true };
+      }),
+  }),
+
+  // Alert History Router
+  alertHistory: router({
+    list: protectedProcedure
+      .input(z.object({ limit: z.number().default(100) }))
+      .query(async ({ ctx, input }) => {
+        const db = await getDb();
+        if (!db) throw new Error("Database not available");
+        return db
+          .select()
+          .from(alertHistory)
+          .where(eq(alertHistory.userId, ctx.user.id))
+          .orderBy(desc(alertHistory.createdAt))
+          .limit(input.limit)
+          .execute();
       }),
   }),
 });

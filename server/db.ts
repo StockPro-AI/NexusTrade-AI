@@ -1,6 +1,6 @@
 import { drizzle } from "drizzle-orm/mysql2";
 import { eq, desc, and } from "drizzle-orm";
-import { InsertUser, users, agentLogs, InsertAgentLog } from "../drizzle/schema";
+import { InsertUser, users, agentLogs, InsertAgentLog, webhooks, alertRules, alertHistory, InsertWebhook, InsertAlertRule } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -94,6 +94,61 @@ export async function getUserByOpenId(openId: string) {
 }
 
 // Agent Logs Functions
+// Webhook helpers
+export async function createWebhook(webhook: InsertWebhook) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return db.insert(webhooks).values(webhook).execute();
+}
+
+export async function getWebhooks(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return db.select().from(webhooks).where(eq(webhooks.userId, userId)).execute();
+}
+
+export async function updateWebhook(id: number, userId: number, updates: Partial<InsertWebhook>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return db.update(webhooks).set(updates).where(and(eq(webhooks.id, id), eq(webhooks.userId, userId))).execute();
+}
+
+export async function deleteWebhook(id: number, userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return db.delete(webhooks).where(and(eq(webhooks.id, id), eq(webhooks.userId, userId))).execute();
+}
+
+export async function createAlertRule(rule: InsertAlertRule) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return db.insert(alertRules).values(rule).execute();
+}
+
+export async function getAlertRules(userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return db.select().from(alertRules).where(eq(alertRules.userId, userId)).execute();
+}
+
+export async function updateAlertRule(id: number, userId: number, updates: Partial<InsertAlertRule>) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return db.update(alertRules).set(updates).where(and(eq(alertRules.id, id), eq(alertRules.userId, userId))).execute();
+}
+
+export async function deleteAlertRule(id: number, userId: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return db.delete(alertRules).where(and(eq(alertRules.id, id), eq(alertRules.userId, userId))).execute();
+}
+
+export async function getAlertHistory(userId: number, limit: number = 100) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  return db.select().from(alertHistory).where(eq(alertHistory.userId, userId)).orderBy(desc(alertHistory.createdAt)).limit(limit).execute();
+}
+
 export async function createAgentLog(log: InsertAgentLog) {
   const db = await getDb();
   if (!db) {

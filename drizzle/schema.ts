@@ -214,6 +214,63 @@ export const agentLogs = mysqlTable("agentLogs", {
 export type AgentLog = typeof agentLogs.$inferSelect;
 export type InsertAgentLog = typeof agentLogs.$inferInsert;
 
+// Webhooks Table
+export const webhooks = mysqlTable("webhooks", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  type: mysqlEnum("type", ["discord", "slack", "email"]).notNull(),
+  url: text("url").notNull(), // Discord/Slack webhook URL or email address
+  isActive: boolean("isActive").default(true).notNull(),
+  testStatus: mysqlEnum("testStatus", ["untested", "success", "failed"]).default("untested").notNull(),
+  lastTestedAt: timestamp("lastTestedAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Webhook = typeof webhooks.$inferSelect;
+export type InsertWebhook = typeof webhooks.$inferInsert;
+
+// Alert Rules Table
+export const alertRules = mysqlTable("alertRules", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  webhookId: int("webhookId").notNull(),
+  alertType: mysqlEnum("alertType", [
+    "liquidation_risk",
+    "agent_error",
+    "high_drawdown",
+    "strategy_stopped",
+    "execution_failed",
+    "backtest_completed",
+  ]).notNull(),
+  threshold: decimal("threshold", { precision: 10, scale: 2 }), // For drawdown/risk alerts
+  isActive: boolean("isActive").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type AlertRule = typeof alertRules.$inferSelect;
+export type InsertAlertRule = typeof alertRules.$inferInsert;
+
+// Alert History Table (for logging sent alerts)
+export const alertHistory = mysqlTable("alertHistory", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  webhookId: int("webhookId").notNull(),
+  alertType: varchar("alertType", { length: 100 }).notNull(),
+  title: varchar("title", { length: 255 }).notNull(),
+  message: text("message").notNull(),
+  context: json("context"), // Additional data (agentId, strategyId, etc.)
+  status: mysqlEnum("status", ["pending", "sent", "failed"]).default("pending").notNull(),
+  errorMessage: text("errorMessage"),
+  sentAt: timestamp("sentAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type AlertHistory = typeof alertHistory.$inferSelect;
+export type InsertAlertHistory = typeof alertHistory.$inferInsert;
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   strategies: many(strategies),

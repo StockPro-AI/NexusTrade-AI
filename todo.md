@@ -113,3 +113,12 @@
 - [x] Füge Agent-Logs zur Navigation hinzu
 - [x] Schreibe Vitest-Tests für Agent-Logs (6/6 Tests bestanden)
 - [x] Korrigiere Route-Paths in App.tsx
+
+## Phase 13: Webhook-Integration für kritische Benachrichtigungen
+- [x] Erweitere Datenbankschema für Webhooks (webhooks, alertRules, alertHistory Tabellen)
+- [x] Implementiere tRPC-Prozeduren für Webhook-Management (create, update, delete, test)
+- [x] Erstelle Webhook-Service mit Discord, Slack, Email Support
+- [x] Implementiere Alert-Trigger-Funktionen (Liquidationsgefahr, Agentenfehler, hohe Drawdowns)
+- [ ] Erstelle Frontend-UI für Webhook-Konfiguration
+- [ ] Schreibe Vitest-Tests für Webhook-Service
+- [ ] Erstelle Checkpoint und dokumentiere
