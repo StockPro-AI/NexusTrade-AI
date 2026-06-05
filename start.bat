@@ -51,7 +51,7 @@ echo OK Docker-Container laufen
 REM Warte kurz, bis die Container bereit sind
 echo.
 echo [3/3] Warte auf Container-Startup (30 Sekunden)...
-timeout /t 30 /nobreak
+timeout /t 30 /nobreak >nul 2>&1
 
 REM Starte das Backend
 echo.
@@ -59,9 +59,11 @@ echo ===========================================================================
 echo  Dashboard wird gestartet...
 echo ============================================================================
 echo.
-echo Backend läuft auf: http://localhost:3000
+echo Backend laeuft auf: http://localhost:3000
+echo Frontend laeuft auf: http://localhost:5173
 echo.
 echo Druecke Ctrl+C um das Dashboard zu stoppen
 echo.
 
-call npm run dev
+REM Starte npm dev
+npm run dev
