@@ -14,6 +14,7 @@ import PromptEditor from "./pages/PromptEditor";
 import ApiKeyManagement from "./pages/ApiKeyManagement";
 import Settings from "./pages/Settings";
 import { AgentLogs } from "./pages/AgentLogs";
+import Webhooks from "./pages/Webhooks";
 import DashboardLayout from "./components/DashboardLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 
@@ -45,6 +46,7 @@ function Router() {
         <Route path={"/strategies"} component={Strategies} />
         <Route path={"/agents"} component={Agents} />
         <Route path={"/agent-logs"} component={AgentLogs} />
+        <Route path={"/webhooks"} component={Webhooks} />
         <Route path={"/trades"} component={Trades} />
         <Route path={"/providers"} component={Providers} />
         <Route path={"/prompt-editor"} component={PromptEditor} />

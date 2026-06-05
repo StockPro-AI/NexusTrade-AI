@@ -21,7 +21,7 @@ import {
 } from "@/components/ui/sidebar";
 import { getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { LayoutDashboard, LogOut, PanelLeft, Users, TrendingUp, Zap, Activity, Database, FileText, Settings, Logs } from "lucide-react";
+import { LayoutDashboard, LogOut, PanelLeft, Users, TrendingUp, Zap, Activity, Database, FileText, Settings, Logs, Bell } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
@@ -35,6 +35,7 @@ const menuItems = [
   { icon: Activity, label: "Trades", path: "/trades" },
   { icon: Database, label: "Providers", path: "/providers" },
   { icon: FileText, label: "Prompts & Skills", path: "/prompt-editor" },
+  { icon: Bell, label: "Webhooks", path: "/webhooks" },
   { icon: Settings, label: "Settings", path: "/settings" },
 ];
 

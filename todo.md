@@ -119,6 +119,7 @@
 - [x] Implementiere tRPC-Prozeduren für Webhook-Management (create, update, delete, test)
 - [x] Erstelle Webhook-Service mit Discord, Slack, Email Support
 - [x] Implementiere Alert-Trigger-Funktionen (Liquidationsgefahr, Agentenfehler, hohe Drawdowns)
-- [ ] Erstelle Frontend-UI für Webhook-Konfiguration
-- [ ] Schreibe Vitest-Tests für Webhook-Service
-- [ ] Erstelle Checkpoint und dokumentiere
+- [x] Erstelle Frontend-UI für Webhook-Konfiguration (Webhooks.tsx mit 3 Tabs)
+- [x] Füge Webhooks zur Navigation hinzu
+- [x] Schreibe Vitest-Tests für Webhook-Service (9/9 Tests bestanden)
+- [x] Erstelle Checkpoint und dokumentiere
