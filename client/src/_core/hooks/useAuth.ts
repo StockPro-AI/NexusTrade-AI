@@ -9,13 +9,23 @@ type UseAuthOptions = {
 };
 
 export function useAuth(options?: UseAuthOptions) {
-  const { redirectOnUnauthenticated = false, redirectPath = getLoginUrl() } =
-    options ?? {};
+  const { redirectOnUnauthenticated = false, redirectPath } = options ?? {};
   const utils = trpc.useUtils();
+
+  const authDisabled =
+    import.meta.env.VITE_DISABLE_AUTH === "true" ||
+    import.meta.env.VITE_DEV_MODE === "true";
+
+  // Lazy-evaluate login URL only when needed
+  const loginUrl = useMemo(() => {
+    if (authDisabled || !redirectOnUnauthenticated) return null;
+    return redirectPath ?? getLoginUrl();
+  }, [authDisabled, redirectOnUnauthenticated, redirectPath]);
 
   const meQuery = trpc.auth.me.useQuery(undefined, {
     retry: false,
     refetchOnWindowFocus: false,
+    enabled: !authDisabled,
   });
 
   const logoutMutation = trpc.auth.logout.useMutation({
@@ -41,16 +51,27 @@ export function useAuth(options?: UseAuthOptions) {
     }
   }, [logoutMutation, utils]);
 
+  const fakeUser = authDisabled
+    ? {
+        id: 1,
+        openId: "dev-user-123",
+        name: "Developer",
+        email: "dev@example.com",
+        loginMethod: "dev-mode",
+        lastSignedIn: new Date(),
+      }
+    : null;
+
   const state = useMemo(() => {
     localStorage.setItem(
       "manus-runtime-user-info",
-      JSON.stringify(meQuery.data)
+      JSON.stringify(meQuery.data ?? fakeUser)
     );
     return {
-      user: meQuery.data ?? null,
-      loading: meQuery.isLoading || logoutMutation.isPending,
+      user: authDisabled ? fakeUser : meQuery.data ?? null,
+      loading: authDisabled ? false : meQuery.isLoading || logoutMutation.isPending,
       error: meQuery.error ?? logoutMutation.error ?? null,
-      isAuthenticated: Boolean(meQuery.data),
+      isAuthenticated: authDisabled || Boolean(meQuery.data),
     };
   }, [
     meQuery.data,
@@ -65,12 +86,13 @@ export function useAuth(options?: UseAuthOptions) {
     if (meQuery.isLoading || logoutMutation.isPending) return;
     if (state.user) return;
     if (typeof window === "undefined") return;
-    if (window.location.pathname === redirectPath) return;
+    if (!loginUrl) return;
+    if (window.location.pathname === loginUrl) return;
 
-    window.location.href = redirectPath
+    window.location.href = loginUrl;
   }, [
     redirectOnUnauthenticated,
-    redirectPath,
+    loginUrl,
     logoutMutation.isPending,
     meQuery.isLoading,
     state.user,

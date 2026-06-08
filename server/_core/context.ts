@@ -14,8 +14,9 @@ export async function createContext(
 ): Promise<TrpcContext> {
   let user: User | null = null;
 
-  // Dev Mode: Lokale Authentifizierung ohne Manus OAuth
-  if (process.env.DEV_MODE === "true") {
+  // Lokale Abschaltung der Authentifizierung möglich via DISABLE_AUTH
+  // oder DEV_MODE (bestehend) — DISABLE_AUTH hat Vorrang.
+  if (process.env.DISABLE_AUTH === "true" || process.env.DEV_MODE === "true") {
     const devUserId = process.env.DEV_USER_ID || "dev-user-123";
     const devUserName = process.env.DEV_USER_NAME || "Developer";
     const devUserEmail = process.env.DEV_USER_EMAIL || "dev@example.com";

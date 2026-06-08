@@ -276,7 +276,10 @@ export default function Settings() {
               </div>
               <div>
                 <Label className="text-sm text-muted-foreground">Role</Label>
-                <p className="text-foreground font-medium capitalize">{user?.role || 'user'}</p>
+                {(() => {
+                  const role = user && 'role' in user ? user.role : 'user';
+                  return <p className="text-foreground font-medium capitalize">{role}</p>;
+                })()}
               </div>
             </CardContent>
           </Card>

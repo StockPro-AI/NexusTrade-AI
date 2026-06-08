@@ -36,10 +36,24 @@ if errorlevel 1 (
 )
 echo OK Docker laeuft
 
+REM Überprüfe, ob pnpm installiert ist
+echo.
+echo [2/3] Ueberprueffe pnpm Installation...
+pnpm --version >nul 2>&1
+if errorlevel 1 (
+    echo ERROR: pnpm ist nicht installiert!
+    echo Bitte installiere pnpm mit:
+    echo   npm install -g pnpm
+    echo.
+    pause
+    exit /b 1
+)
+echo OK pnpm gefunden
+
 REM Starte Docker-Container (falls nicht bereits laufen)
 echo.
 echo [2/3] Starte Docker-Container...
-docker-compose up -d
+docker compose up -d
 if errorlevel 1 (
     echo ERROR: Docker-Container konnten nicht gestartet werden!
     echo.
@@ -53,17 +67,17 @@ echo.
 echo [3/3] Warte auf Container-Startup (30 Sekunden)...
 timeout /t 30 /nobreak >nul 2>&1
 
-REM Starte das Backend
-echo.
+REM Starte das Backend + Vite Middleware
+ echo.
 echo ============================================================================
 echo  Dashboard wird gestartet...
 echo ============================================================================
 echo.
-echo Backend laeuft auf: http://localhost:3000
-echo Frontend laeuft auf: http://localhost:5173
-echo.
+echo App laeuft auf: http://localhost:3000/dashboard
+start "" "http://localhost:3000/dashboard"
+ echo.
 echo Druecke Ctrl+C um das Dashboard zu stoppen
 echo.
 
-REM Starte npm dev
-npm run dev
+REM Starte pnpm dev
+pnpm run dev

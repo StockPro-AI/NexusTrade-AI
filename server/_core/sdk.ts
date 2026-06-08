@@ -6,6 +6,14 @@ import type { Request } from "express";
 import { SignJWT, jwtVerify } from "jose";
 import type { User } from "../../drizzle/schema";
 import * as db from "../db";
+import dotenv from "dotenv";
+import path from "path";
+
+// Ensure local env is loaded before reading ENV
+const localDotenv = path.resolve(process.cwd(), ".env.local");
+dotenv.config({ path: localDotenv });
+dotenv.config();
+
 import { ENV } from "./env";
 import type {
   ExchangeTokenRequest,
@@ -32,9 +40,13 @@ class OAuthService {
   constructor(private client: ReturnType<typeof axios.create>) {
     console.log("[OAuth] Initialized with baseURL:", ENV.oAuthServerUrl);
     if (!ENV.oAuthServerUrl) {
-      console.error(
-        "[OAuth] ERROR: OAUTH_SERVER_URL is not configured! Set OAUTH_SERVER_URL environment variable."
-      );
+      if (process.env.DISABLE_AUTH === "true" || process.env.DEV_MODE === "true") {
+        console.log("[OAuth] DISABLE_AUTH/DEV_MODE active — skipping OAUTH_SERVER_URL requirement.");
+      } else {
+        console.error(
+          "[OAuth] ERROR: OAUTH_SERVER_URL is not configured! Set OAUTH_SERVER_URL environment variable."
+        );
+      }
     }
   }
 

@@ -1,5 +1,7 @@
 @echo off
 REM ============================================================================
+@echo off
+REM ============================================================================
 REM Hyperliquid AI Trading Dashboard - Setup Script
 REM ============================================================================
 REM Dieses Script installiert alle Abhängigkeiten und startet die Docker-Container
@@ -137,5 +139,18 @@ echo Weitere Befehle:
 echo   - start.bat   : Dashboard starten
 echo   - stop.bat    : Container stoppen
 echo   - reset.bat   : Container löschen und neu starten
+echo.
+pause
+echo  Setup abgeschlossen! ✓
+echo ============================================================================
+echo.
+echo Naechste Schritte:
+echo   1. Oeffne .env.local und fuelle die API-Keys aus (optional)
+echo   2. Fuehre start.bat aus, um das Dashboard zu starten
+echo.
+echo Weitere Befehle:
+echo   - start.bat   : Dashboard starten
+echo   - stop.bat    : Container stoppen
+echo   - reset.bat   : Container loeschen und neu starten
 echo.
 pause

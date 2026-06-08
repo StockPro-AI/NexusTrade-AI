@@ -10,13 +10,17 @@ import "./index.css";
 
 const queryClient = new QueryClient();
 
+const authDisabled =
+  import.meta.env.VITE_DISABLE_AUTH === "true" ||
+  import.meta.env.VITE_DEV_MODE === "true";
+
 const redirectToLoginIfUnauthorized = (error: unknown) => {
   if (!(error instanceof TRPCClientError)) return;
   if (typeof window === "undefined") return;
 
   const isUnauthorized = error.message === UNAUTHED_ERR_MSG;
 
-  if (!isUnauthorized) return;
+  if (!isUnauthorized || authDisabled) return;
 
   window.location.href = getLoginUrl();
 };

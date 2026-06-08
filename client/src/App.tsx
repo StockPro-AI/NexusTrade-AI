@@ -19,6 +19,10 @@ import Webhooks from "./pages/Webhooks";
 import DashboardLayout from "./components/DashboardLayout";
 import { useAuth } from "@/_core/hooks/useAuth";
 
+const DISABLE_AUTH =
+  import.meta.env.VITE_DISABLE_AUTH === "true" ||
+  import.meta.env.VITE_DEV_MODE === "true";
+
 function Router() {
   const { isAuthenticated, loading } = useAuth();
 
@@ -30,7 +34,7 @@ function Router() {
     );
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated && !DISABLE_AUTH) {
     return (
       <Switch>
         <Route path={"/"} component={Home} />
